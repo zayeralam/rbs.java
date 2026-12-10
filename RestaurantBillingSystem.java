@@ -1,170 +1,192 @@
 import java.util.Scanner;
 
-class MenuItem {
-    private int code;
-    private String name;
-    private double price;
+class FoodItem {
+    int itemId;
+    String itemName;
+    double price;
 
-    MenuItem(int code, String name, double price) {
-        this.code = code;
-        this.name = name;
+    static int idCounter = 1;
+
+    public FoodItem(String itemName, double price) {
+        this.itemId = idCounter++;
+        this.itemName = itemName;
         this.price = price;
     }
-
-    int getCode() { return code; }
-    String getName() { return name; }
-    double getPrice() { return price; }
 }
 
-public class RestaurantBillingSystem {
-    static Scanner sc = new Scanner(System.in);
+class Order {
+    int orderId;
+    FoodItem fooditem;
+    int quantity;
+    int tableNumber;
+    double totalPrice;
 
-    static MenuItem[] menu = {
-        new MenuItem(101, "Classic Selection", 120.00),
-        new MenuItem(102, "Signature Selection", 180.00),
-        new MenuItem(103, "Premium Selection", 250.00),
-        new MenuItem(104, "Special Selection", 300.00),
-        new MenuItem(105, "Executive Selection", 400.00)
-    };
-    static int[] quantities = new int[menu.length];
+    static int idCounter = 101;
 
-    static int readNumber(String prompt) {
-        while (true) {
-            System.out.print(prompt);
-            try {
-                return Integer.parseInt(sc.nextLine().trim());
-            } catch (NumberFormatException e) {
-                System.out.println("Please enter a whole number.");
-            }
-        }
+    public Order(FoodItem fooditem, int quantity, int tableNumber) {
+        this.orderId = idCounter++;
+        this.fooditem = fooditem;
+        this.quantity = quantity;
+        this.tableNumber = tableNumber;
+        this.totalPrice = quantity * fooditem.price;
     }
+}
 
-    static void displayMenu() {
-        System.out.println("\n--------------- MENU ---------------");
-        System.out.printf("%-8s %-24s %s%n", "Code", "Selection", "Price (Rs.)");
-        for (MenuItem item : menu) {
-            System.out.printf("%-8d %-24s %.2f%n", item.getCode(), item.getName(), item.getPrice());
-        }
-        System.out.println("----------------------------------");
-    }
-
-    static int findItemIndex(int code) {
-        for (int i = 0; i < menu.length; i++) {
-            if (menu[i].getCode() == code) return i;
-        }
-        return -1;
-    }
-
-    static void placeOrder() {
-        displayMenu();
-        int code = readNumber("Enter item code (0 to cancel): ");
-        if (code == 0) return;
-        int index = findItemIndex(code);
-        if (index == -1) {
-            System.out.println("Item code not found.");
-            return;
-        }
-        int quantity = readNumber("Enter quantity: ");
-        if (quantity <= 0) {
-            System.out.println("Quantity must be greater than zero.");
-            return;
-        }
-        if (quantities[index] > Integer.MAX_VALUE - quantity) {
-            System.out.println("Quantity is too large.");
-            return;
-        }
-        quantities[index] += quantity;
-        System.out.println("Selection added to order.");
-    }
-
-    static double calculateTotal() {
-        double total = 0.0;
-        for (int i = 0; i < menu.length; i++) {
-            total += menu[i].getPrice() * quantities[i];
-        }
-        return total;
-    }
-
-    static boolean hasOrder() {
-        for (int quantity : quantities) if (quantity > 0) return true;
-        return false;
-    }
-
-    static void viewOrder() {
-        if (!hasOrder()) {
-            System.out.println("\nYour order is currently empty.");
-            return;
-        }
-        System.out.println("\n------------- CURRENT ORDER -------------");
-        System.out.printf("%-24s %-10s %-12s%n", "Selection", "Quantity", "Amount (Rs.)");
-        for (int i = 0; i < menu.length; i++) {
-            if (quantities[i] > 0) {
-                double amount = menu[i].getPrice() * quantities[i];
-                System.out.printf("%-24s %-10d %-12.2f%n", menu[i].getName(), quantities[i], amount);
-            }
-        }
-        System.out.printf("Total: Rs. %.2f%n", calculateTotal());
-        System.out.println("---------------------------------------");
-    }
-
-    static void generateBill() {
-        if (!hasOrder()) {
-            System.out.println("No order to bill.");
-            return;
-        }
-        System.out.println("\n============= SERVEDESK BILL =============");
-        System.out.printf("%-24s %-8s %-12s%n", "Selection", "Quantity", "Amount (Rs.)");
-        for (int i = 0; i < menu.length; i++) {
-            if (quantities[i] > 0) {
-                double amount = menu[i].getPrice() * quantities[i];
-                System.out.printf("%-24s %-8d %-12.2f%n", menu[i].getName(), quantities[i], amount);
-            }
-        }
-        System.out.println("----------------------------------------");
-        System.out.printf("TOTAL AMOUNT: Rs. %.2f%n", calculateTotal());
-        System.out.println("========================================");
-        clearOrder();
-        System.out.println("Bill generated. Order cleared for the next customer.");
-    }
-
-    static void clearOrder() {
-        for (int i = 0; i < quantities.length; i++) quantities[i] = 0;
-    }
-
-    static void mainMenu() {
-        System.out.println("\n========================================");
-        System.out.println("                 SERVEDESK");
-        System.out.println("        RESTAURANT BILLING SYSTEM");
-        System.out.println("========================================");
-        System.out.println("1. Display Menu");
-        System.out.println("2. Place Order");
-        System.out.println("3. View Current Order");
-        System.out.println("4. Generate Bill");
-        System.out.println("5. Clear Current Order");
-        System.out.println("6. Exit");
-    }
+public class RestaurantSystem {
 
     public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        FoodItem[] foodItems = new FoodItem[10];
+        Order[] orders = new Order[20];
+
+        int menuCount = 0;
+        int orderCount = 0;
         int choice;
+
         do {
-            mainMenu();
-            choice = readNumber("Enter your choice: ");
+            System.out.println("\n===== Restaurant Billing System =====");
+            System.out.println("1. Add Food Item");
+            System.out.println("2. View Menu");
+            System.out.println("3. Place Order");
+            System.out.println("4. View Orders");
+            System.out.println("5. Generate Bill");
+            System.out.println("6. Exit");
+
+            System.out.print("Enter Your Choice: ");
+            choice = sc.nextInt();
+
             switch (choice) {
-                case 1: displayMenu(); break;
-                case 2: placeOrder(); break;
-                case 3: viewOrder(); break;
-                case 4: generateBill(); break;
-                case 5:
-                    if (hasOrder()) {
-                        int confirm = readNumber("Clear the order? Enter 1 for Yes, 2 for No: ");
-                        if (confirm == 1) { clearOrder(); System.out.println("Order cleared."); }
-                        else System.out.println("Order retained.");
-                    } else System.out.println("No order to clear.");
+
+                case 1:
+                    if (menuCount >= foodItems.length) {
+                        System.out.println("Menu is Full!");
+                        break;
+                    }
+
+                    sc.nextLine();
+
+                    System.out.print("Food Name: ");
+                    String name = sc.nextLine();
+
+                    System.out.print("Price: ");
+                    double price = sc.nextDouble();
+
+                    foodItems[menuCount++] = new FoodItem(name, price);
+
+                    System.out.println("Food Item Added Successfully!");
                     break;
-                case 6: System.out.println("Thank you for using SERVEDESK."); break;
-                default: System.out.println("Choose a number from 1 to 6.");
+
+                case 2:
+                    System.out.println("\n----- MENU -----");
+
+                    if (menuCount == 0) {
+                        System.out.println("No Food Items Available!");
+                    }
+
+                    for (int i = 0; i < menuCount; i++) {
+                        FoodItem f = foodItems[i];
+
+                        System.out.println("Item ID: " + f.itemId
+                                + " | Name: " + f.itemName
+                                + " | Price: " + f.price);
+                    }
+                    break;
+
+                case 3:
+                    if (orderCount >= orders.length) {
+                        System.out.println("Order List is Full!");
+                        break;
+                    }
+
+                    System.out.print("Enter Food ID: ");
+                    int fid = sc.nextInt();
+
+                    FoodItem selected = null;
+
+                    for (int i = 0; i < menuCount; i++) {
+                        if (foodItems[i].itemId == fid) {
+                            selected = foodItems[i];
+                            break;
+                        }
+                    }
+
+                    if (selected == null) {
+                        System.out.println("Food Item Not Found!");
+                        break;
+                    }
+
+                    System.out.print("Enter Quantity: ");
+                    int qty = sc.nextInt();
+
+                    if (qty <= 0) {
+                        System.out.println("Invalid Quantity!");
+                        break;
+                    }
+
+                    System.out.print("Table Number: ");
+                    int table = sc.nextInt();
+
+                    orders[orderCount++] =
+                            new Order(selected, qty, table);
+
+                    System.out.println("Order Placed Successfully!");
+                    break;
+
+                case 4:
+                    System.out.println("\n----- Customer Orders -----");
+
+                    if (orderCount == 0) {
+                        System.out.println("No Orders Found!");
+                    }
+
+                    for (int i = 0; i < orderCount; i++) {
+                        Order o = orders[i];
+
+                        System.out.println("Order ID: " + o.orderId
+                                + " | Item: " + o.fooditem.itemName
+                                + " | Qty: " + o.quantity
+                                + " | Table: " + o.tableNumber
+                                + " | Amount: " + o.totalPrice);
+                    }
+                    break;
+
+                case 5:
+                    double grandTotal = 0;
+
+                    System.out.println("\n===== Generate BILL =====");
+
+                    if (orderCount == 0) {
+                        System.out.println("No Orders to Generate Bill!");
+                        break;
+                    }
+
+                    for (int i = 0; i < orderCount; i++) {
+                        Order o = orders[i];
+
+                        System.out.println(o.fooditem.itemName
+                                + " | Qty: " + o.quantity
+                                + " | Total Price: " + o.totalPrice);
+
+                        grandTotal += o.totalPrice;
+                    }
+
+                    System.out.println("--------------------------------");
+                    System.out.println("Grand Total: Rs. " + grandTotal);
+                    System.out.println("--------------------------------");
+                    break;
+
+                case 6:
+                    System.out.println("System Closed!");
+                    break;
+
+                default:
+                    System.out.println("Invalid Choice!");
             }
+
         } while (choice != 6);
+
         sc.close();
     }
-} 
+}
